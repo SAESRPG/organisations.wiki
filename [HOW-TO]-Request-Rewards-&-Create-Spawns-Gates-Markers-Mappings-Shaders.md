@@ -163,31 +163,199 @@ When your base mapping is finished in MTA Map Editor:
 
 ---
 
-## Gates
+# Gates
 
-Gates consist of two parts: a **trigger** (the detection area) and the **gate object** (the moving object).
+Gates now use a **JSON format**. The new system supports multiple and flexible movement configurations.
 
-### What you must include
+### Basic Structure
 
-* The trigger position (x, y, z)
-* Trigger height & radius
-* The allowed classes
-* The starting and ending position of the gate
-* The object model ID
+All gate configurations must be saved in a file named **`gates.json`** within your resource folder.
 
-### Common format
+---
 
-```xml
-<trigger x="..." y="..." z="..." height="..." radius="..." movetime="..." allowed="class,ExampleGang">
-    <gate object="MODEL_ID" shader="example.dds" pos="x,y,z,rx,ry,rz" start="x,y,z,rx,ry,rz" finish="x,y,z,rx,ry,rz" />
-</trigger>
+## Basic Example
+
+Here's a simple gate configuration with only the essential fields:
+
+```json
+[
+  {
+    "name": "SAM Garage Door",
+    "movementTime": 1800,
+    "trigger": {
+      "position": { "x": 1607.49, "y": 1823.08, "z": 10.82 },
+      "size": { "radius": 8.0, "height": 4.0 },
+      "restrictions": {
+        "classes": ["SAM Chief", "SAM EMS Division", "SAM Air Division"]
+      }
+    },
+    "gates": [
+      {
+        "model": 2930,
+        "closed": { "x": 1605.0, "y": 1823.0, "z": 10.82, "rx": 0, "ry": 0, "rz": 90 },
+        "open": { "x": 1605.0, "y": 1823.0, "z": 13.5, "rx": 0, "ry": 0, "rz": 90 }
+      }
+    ]
+  }
+]
 ```
 
-### Notes
+---
 
-* If the gate is inside an interior, add `interior=""` and `dimension=""`
-* Multiple gates can be linked to the same trigger
-* Rotation changes are handled via `start/finish`
+## Full Example (All Attributes)
+
+Here's a complete gate configuration showing all available attributes:
+
+```json
+[
+  {
+    "name": "S.W.A.T. Headquarters Main Entrance",
+    "interior": 0,
+    "dimension": 5,
+    "movementTime": 3000,
+    "trigger": {
+      "position": { "x": 2426.0, "y": 2472.4, "z": 17.37 },
+      "size": { "radius": 15.0, "height": 6.0 },
+      "restrictions": {
+        "classes": ["S.W.A.T. Officer", "S.W.A.T. Operator"],
+        "teams": ["Official Squads"],
+        "groups": ["admin", "gm"]
+      }
+    },
+    "gates": [
+      {
+        "model": 980,
+        "shader": "base_SWAT/images/gate_left.dds",
+        "closed": { "x": 2420.0, "y": 2472.0, "z": 17.37, "rx": 0, "ry": 0, "rz": 0 },
+        "open": { "x": 2415.0, "y": 2472.0, "z": 17.37, "rx": 0, "ry": 0, "rz": 0 },
+        "frozen": true,
+        "breakable": false
+      },
+      {
+        "model": 980,
+        "shader": "base_SWAT/images/gate_right.dds",
+        "closed": { "x": 2432.0, "y": 2472.0, "z": 17.37, "rx": 0, "ry": 0, "rz": 180 },
+        "open": { "x": 2437.0, "y": 2472.0, "z": 17.37, "rx": 0, "ry": 0, "rz": 180 },
+        "frozen": true,
+        "breakable": false
+      }
+    ]
+  }
+]
+```
+
+---
+
+## Important Notes
+
+* **File name must be exactly** `gates.json`
+* If no restrictions are specified, the gate will open for everyone
+* **Shader format**: Must use the pattern `base_[organisation]/images/filename.dds`
+  * Example: `"base_SWAT/images/gate.dds"`
+  * Example: `"base_CLO/images/barrier.dds"`
+
+---
+
+<details>
+<summary><strong>Advanced Movement Configuration</strong></summary>
+
+## Using Movement Delta Instead of Open Position
+
+Instead of specifying both `closed` and `open` positions, you can use a **movement delta** to define relative movement. This is useful when you want to specify how far the gate moves rather than its exact final position.
+
+```json
+[
+  {
+    "name": "Lightning World Sports Sliding Gate",
+    "movementTime": 2500,
+    "trigger": {
+      "position": { "x": 924.53, "y": 1738.14, "z": 14.56 },
+      "size": { "radius": 12.0, "height": 5.0 },
+      "restrictions": {
+        "classes": ["L.W.S. HR Staff Member", "L.W.S. Prestige Member"]
+      }
+    },
+    "gates": [
+      {
+        "model": 2930,
+        "closed": { "x": 924.5, "y": 1735.0, "z": 14.56, "rx": 0, "ry": 0, "rz": 0 },
+        "movement": { "x": 0, "y": -8.0, "z": 0, "rx": 0, "ry": 0, "rz": 0 }
+      }
+    ]
+  }
+]
+```
+
+**How it works:**
+* **movement** – Defines how much the gate moves from its closed position
+  * **x, y, z** – Position offset (the gate will move by these amounts)
+  * **rx, ry, rz** – Rotation offset in degrees
+* When using `movement`, do **not** include `open` - the system calculates it automatically
+* In the example above, the gate slides 8 units in the negative Y direction when opening
+
+</details>
+
+---
+
+<details>
+<summary><strong>Movement Time Overrides</strong></summary>
+
+## Movement Time Overrides
+
+You can set different movement speeds for specific classes, teams, or groups using `movementOverrides`. This allows certain restrictions to have gates open faster than regular members.
+
+```json
+[
+  {
+    "name": "All Load Trucking HQ Gate",
+    "movementTime": 3000,
+    "movementOverrides": [
+      {
+        "restrictions": {
+          "classes": ["All Load Trucking HQ", "All Load Trucking Brass"]
+        },
+        "movementTimeOverride": 1000
+      },
+      {
+        "restrictions": {
+          "teams": ["All Load Trucking"]
+        },
+        "movementTimeOverride": 2000
+      }
+    ],
+    "trigger": {
+      "position": { "x": 1464.52, "y": 2200.94, "z": 11.05 },
+      "size": { "radius": 10.0, "height": 4.0 },
+      "restrictions": {
+        "classes": ["All Load Trucking", "All Load Trucking HQ", "All Load Trucking Brass", "ALT Probationary"],
+        "teams": ["All Load Trucking"]
+      }
+    },
+    "gates": [
+      {
+        "model": 969,
+        "shader": "base_ALT/images/security_barrier.dds",
+        "closed": { "x": 1464.5, "y": 2195.0, "z": 11.05, "rx": 0, "ry": 0, "rz": 90 },
+        "open": { "x": 1464.5, "y": 2195.0, "z": 11.05, "rx": 0, "ry": 90, "rz": 90 }
+      }
+    ]
+  }
+]
+```
+
+**How it works:**
+* All Load Trucking HQ & Brass members: gate opens in **1000ms** (1 second) - fastest
+* All Load Trucking team members: gate opens in **2000ms** (2 seconds)
+* ALT Probationary members: gate opens in **3000ms** (3 seconds) - default
+* The **fastest** applicable time will be used if a player matches multiple overrides
+
+**Structure:**
+* `movementOverrides` is an array of objects
+* Each override contains:
+  * **restrictions** – Same format as trigger restrictions (classes, teams, groups)
+  * **movementTimeOverride** – Movement time in milliseconds for matching players
+
+</details>
 
 ---
 
