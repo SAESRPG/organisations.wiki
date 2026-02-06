@@ -225,7 +225,7 @@ Here's a complete gate configuration showing all available attributes:
     "gates": [
       {
         "model": 980,
-        "shader": "base_SWAT/images/gate_left.dds",
+        "shader": ":base_SWAT/images/gate_left.dds",
         "closed": { "x": 2420.0, "y": 2472.0, "z": 17.37, "rx": 0, "ry": 0, "rz": 0 },
         "open": { "x": 2415.0, "y": 2472.0, "z": 17.37, "rx": 0, "ry": 0, "rz": 0 },
         "frozen": true,
@@ -233,7 +233,7 @@ Here's a complete gate configuration showing all available attributes:
       },
       {
         "model": 980,
-        "shader": "base_SWAT/images/gate_right.dds",
+        "shader": ":base_SWAT/images/gate_right.dds",
         "closed": { "x": 2432.0, "y": 2472.0, "z": 17.37, "rx": 0, "ry": 0, "rz": 180 },
         "open": { "x": 2437.0, "y": 2472.0, "z": 17.37, "rx": 0, "ry": 0, "rz": 180 },
         "frozen": true,
@@ -250,9 +250,9 @@ Here's a complete gate configuration showing all available attributes:
 
 * **File name must be exactly** `gates.json`
 * If no restrictions are specified, the gate will open for everyone
-* **Shader format**: Must use the pattern `base_[organisation]/images/filename.dds`
-  * Example: `"base_SWAT/images/gate.dds"`
-  * Example: `"base_CLO/images/barrier.dds"`
+* **Shader format**: Must use the pattern `:base_[organisation]/images/filename.dds`
+  * Example: `":base_SWAT/images/gate.dds"`
+  * Example: `":base_CLO/images/barrier.dds"`
 
 ---
 
@@ -334,7 +334,7 @@ You can set different movement speeds for specific classes, teams, or groups usi
     "gates": [
       {
         "model": 969,
-        "shader": "base_ALT/images/security_barrier.dds",
+        "shader": ":base_ALT/images/security_barrier.dds",
         "closed": { "x": 1464.5, "y": 2195.0, "z": 11.05, "rx": 0, "ry": 0, "rz": 90 },
         "open": { "x": 1464.5, "y": 2195.0, "z": 11.05, "rx": 0, "ry": 90, "rz": 90 }
       }
