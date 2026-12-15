@@ -34,7 +34,7 @@ All organisation reward and base-related requests must be submitted through the 
 
 > ✅ This replaces “Add new gang issue” from the forum. Everything is now GitHub-based.
 
-**Always use Pastebin for code submissions** (spawns, maps, gates, peds, etc). Shaders may remain as downloadable files.
+**Always use Pastebin for code and data submissions** (spawns, map JSON, gates, peds, etc). Shaders may remain as downloadable files.
 
 ---
 
@@ -143,12 +143,22 @@ This spray tag will be used while tagging in-game with the new tagging system.
 
 ## Mapping
 
+Bases are now loaded from **JSON files**. Lua map scripts are no longer accepted.
+
 When your base mapping is finished in MTA Map Editor:
 
-1.  Convert your `.map` file to `.lua` using the converter on **web.saesrpg.uk**
-2.  Upload the `.map` file together with the generated `.lua`
-3.  Place the `.lua` content inside **Pastebin**
-4.  Include download links to any custom textures or shaders used
+1.  Open the **Map Converter** on **web.saesrpg.uk** and drop in your `.map` file. The converter also accepts an old base `.lua`.
+2.  Check the notes under the result. They tell you if anything in the map was skipped.
+3.  Download the result using the correct file name:
+    * `exterior.json` for everything outside
+    * `interior.json` for interiors (the interior and dimension are taken from your map automatically)
+    * If you have more than one of either, number the extra files: `exterior2.json`, `interior2.json`, and so on.
+4.  In your issue, include:
+    * the original `.map` file
+    * each JSON file in its own **Pastebin**, with the file name as the paste title
+    * download links to any custom textures or shaders used, and which in-game texture each one replaces
+
+File names must be exactly as above, all lowercase. Files with any other name will not be loaded.
 
 ### Shader limits for mapping
 
